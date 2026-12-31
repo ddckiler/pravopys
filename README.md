@@ -104,6 +104,31 @@ docs/intro.md:12:8  обєкт → об'єкт
 
 It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.txt` accepts the words from a file, one per line. `--json` and `--no-suggestions` are there too.
 
+## GitHub Action
+
+Marks mistakes right in the pull request and lists them all in the job summary:
+
+```yaml
+# .github/workflows/pravopys.yml
+name: Pravopys
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  spelling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ddckiler/pravopys@action-v1
+        with:
+          files: |
+            docs/uk/**/*.md
+            README.uk.md
+          words: .github/words.txt
+```
+
+`files` are the files to check, all `.md` files by default; start a line with `!` to leave some out. `words` is an optional file with words to accept, one per line. With `fail: false` mistakes are marked but the job passes. Code in Markdown is skipped.
+
 ## Credits and license
 
 The dictionary is [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 (VESUM) by Andriy Rysin, Vasyl Starko and the BrUK team, in its Hunspell build. The engine is [Hunspell](https://github.com/hunspell/hunspell), compiled to WebAssembly by [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).

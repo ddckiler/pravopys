@@ -44,7 +44,7 @@
   },
   "scripts": {
     "build": "tsc && node scripts/build-browser.mjs",
-    "test": "npm run build && node --test test/check.test.mjs test/cli.test.mjs",
+    "test": "npm run build && node --test test/check.test.mjs test/cli.test.mjs test/action.test.mjs",
     "prepack": "npm run build",
     "test:browser": "npm run build && node test/browser.mjs"
   },
