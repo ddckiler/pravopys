@@ -50,3 +50,28 @@ jobs:
         with:
           # Mistakes shown on purpose in the READMEs.
           words: .github/words.txt
+  vscode:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+      - run: npm ci
+      - run: npm ci
+        working-directory: vscode
+      - run: xvfb-run -a npm test
+        if: runner.os == 'Linux'
+        working-directory: vscode
+      - run: npm test
+        if: runner.os != 'Linux'
+        working-directory: vscode
+      - run: npx vsce package --no-dependencies
+        working-directory: vscode

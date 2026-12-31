@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { text as readAll } from "node:stream/consumers";
 import { parseArgs } from "node:util";
-import { loadPravopys } from "./index.js";
+import { checkPhrases, loadPravopys } from "./index.js";
 
 const HELP = `Usage: pravopys [options] <file...>
        pravopys [options] < text.txt
@@ -12,6 +12,7 @@ Checks Ukrainian spelling in text files, offline.
 Options:
   --words <file>     accept the words from this file, one per line ("слово*" accepts any ending)
   --strict           only the VESUM dictionary, without the everyday words pravopys adds
+  --phrases          also find borrowed phrases («приймати участь» → «брати участь»)
   --no-suggestions   only list the words, faster
   --json             print JSON
   -v, --version
@@ -26,6 +27,7 @@ async function main(): Promise<number> {
     options: {
       words: { type: "string", multiple: true },
       strict: { type: "boolean" },
+      phrases: { type: "boolean" },
       "no-suggestions": { type: "boolean" },
       json: { type: "boolean" },
       version: { type: "boolean", short: "v" },
@@ -51,7 +53,9 @@ async function main(): Promise<number> {
   const found = inputs.flatMap(({ file, text }) => {
     let line = 1;
     let lineStart = 0;
-    return speller.check(text, { suggestions: values["no-suggestions"] ? 0 : 5 }).map(({ word, index, suggestions }) => {
+    const issues = speller.check(text, { suggestions: values["no-suggestions"] ? 0 : 5 });
+    if (values.phrases) issues.push(...checkPhrases(text).map((i) => (values["no-suggestions"] ? { ...i, suggestions: [] } : i)));
+    return issues.sort((a, b) => a.index - b.index).map(({ word, index, suggestions }) => {
       for (let next; (next = text.indexOf("\n", lineStart)) !== -1 && next < index; lineStart = next + 1) line++;
       return { file, line, column: index - lineStart + 1, word, suggestions };
     });

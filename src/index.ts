@@ -4,6 +4,7 @@ import { gunzip } from "node:zlib";
 import { createPravopys, type LoadOptions, type Pravopys } from "./core.js";
 
 export type { CheckOptions, Issue, LoadOptions, Pravopys } from "./core.js";
+export { checkPhrases } from "./phrases.js";
 
 const readDict = async (name: string) =>
   (await promisify(gunzip)(await readFile(new URL(`../dict/${name}.gz`, import.meta.url)))).toString("utf8");
