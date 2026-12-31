@@ -8,6 +8,9 @@ inputs:
   words:
     description: 'File with words to accept, one per line ("слово*" accepts any ending)'
     default: ""
+  phrases:
+    description: Also warn about borrowed phrases («приймати участь»). They never fail the job. Set to false to turn off
+    default: "true"
   fail:
     description: Set to false to only mark mistakes and never fail the job
     default: "true"
@@ -23,6 +26,7 @@ runs:
       env:
         INPUT_FILES: ${{ inputs.files }}
         INPUT_WORDS: ${{ inputs.words }}
+        INPUT_PHRASES: ${{ inputs.phrases }}
         INPUT_FAIL: ${{ inputs.fail }}
         PRAVOPYS_DIR: ${{ runner.temp }}/pravopys
         ACTION_DIR: ${{ github.action_path }}
@@ -30,5 +34,5 @@ runs:
       run: |
         # Not in the workspace: its .npmrc must not choose where the package comes from.
         mkdir -p "$PRAVOPYS_DIR"
-        (cd "$PRAVOPYS_DIR" && npm install --prefix . --ignore-scripts --no-audit --no-fund --loglevel=error pravopys@0.2.1)
+        (cd "$PRAVOPYS_DIR" && npm install --prefix . --ignore-scripts --no-audit --no-fund --loglevel=error pravopys@0.3.0)
         node "$ACTION_DIR/action/main.mjs" "$PRAVOPYS_DIR/node_modules/pravopys"

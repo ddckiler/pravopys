@@ -14,8 +14,8 @@ const data = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, 
 const property = (s) => data(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
 const cell = (s) => s.replace(/[|`<>\r\n]/g, " ");
 async function main() {
-  const { INPUT_FILES = "", INPUT_WORDS = "", INPUT_FAIL = "true", GITHUB_STEP_SUMMARY, GITHUB_OUTPUT } = process.env;
-  const { loadPravopys } = await import(pathToFileURL(join(resolve(process.argv[2]), "dist/index.js")).href);
+  const { INPUT_FILES = "", INPUT_WORDS = "", INPUT_PHRASES = "true", INPUT_FAIL = "true", GITHUB_STEP_SUMMARY, GITHUB_OUTPUT } = process.env;
+  const { checkPhrases, loadPravopys } = await import(pathToFileURL(join(resolve(process.argv[2]), "dist/index.js")).href);
 
   const patterns = INPUT_FILES.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   if (!patterns.length) throw new Error('"files" is empty');
@@ -35,25 +35,31 @@ async function main() {
 
   const rows = [];
   let count = 0;
+  let phrases = 0;
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     const text = /\.(md|mdx|markdown)$/i.test(file) ? withoutCode(source) : source;
     let line = 1;
     let start = 0;
-    for (const { word, index } of speller.check(text, { suggestions: 0 })) {
+    const issues = speller.check(text, { suggestions: 0 });
+    if (INPUT_PHRASES.trim() !== "false") issues.push(...checkPhrases(text).map((i) => ({ ...i, phrase: true })));
+    for (const { word, index, suggestions, phrase } of issues.sort((a, b) => a.index - b.index)) {
       for (let next; (next = text.indexOf("\n", start)) !== -1 && next < index; start = next + 1) line++;
-      count++;
-      const fixes = suggest(word).join(", ");
-      console.log(`::error file=${property(file)},line=${line},col=${index - start + 1},endColumn=${index - start + 1 + word.length},title=Правопис::${data(word + (fixes && ` → ${fixes}`))}`);
+      if (phrase) phrases++;
+      else count++;
+      const fixes = (phrase ? suggestions : suggest(word)).join(", ");
+      // A phrase may go on to the next line, where an end column means nothing.
+      const end = word.includes("\n") ? "" : `,endColumn=${index - start + 1 + word.length}`;
+      console.log(`::${phrase ? "warning" : "error"} file=${property(file)},line=${line},col=${index - start + 1}${end},title=${phrase ? "Калька" : "Правопис"}::${data(word + (fixes && ` → ${fixes}`))}`);
       if (rows.length < MAX_ROWS) rows.push(`| ${cell(file)}:${line} | ${cell(word)} | ${cell(fixes)} |`);
     }
   }
 
-  console.log(`Files checked: ${files.length}, mistakes: ${count}`);
+  console.log(`Files checked: ${files.length}, mistakes: ${count}, phrases: ${phrases}`);
   if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `mistakes=${count}\n`);
   if (GITHUB_STEP_SUMMARY)
-    appendFileSync(GITHUB_STEP_SUMMARY, count
-      ? `### Правопис: ${count}\n\n| Де | Слово | Підказки |\n| --- | --- | --- |\n${rows.join("\n")}\n${count > rows.length ? `\n… +${count - rows.length}\n` : ""}`
+    appendFileSync(GITHUB_STEP_SUMMARY, count + phrases
+      ? `### Правопис: ${count}${phrases ? `, кальки: ${phrases}` : ""}\n\n| Де | Слово | Підказки |\n| --- | --- | --- |\n${rows.join("\n")}\n${count + phrases > rows.length ? `\n… +${count + phrases - rows.length}\n` : ""}`
       : `### Правопис: помилок немає\n`);
   return count && INPUT_FAIL.trim() !== "false" ? 1 : 0;
 }

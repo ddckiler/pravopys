@@ -16,7 +16,7 @@ const run = (files, env = {}) => {
   const summary = join(cwd, ".git/summary"), output = join(cwd, ".git/output");
   for (const f of [summary, output]) writeFileSync(f, "");
   const r = spawnSync(process.execPath, [join(root, "action/main.mjs"), root], { cwd, encoding: "utf8", env: { ...process.env, INPUT_FILES: "**/*.md", INPUT_WORDS: "", INPUT_FAIL: "true", GITHUB_STEP_SUMMARY: summary, GITHUB_OUTPUT: output, ...env } });
-  return { status: r.status, errors: r.stdout.split("\n").filter((l) => l.startsWith("::error")), summary: readFileSync(summary, "utf8"), output: readFileSync(output, "utf8") };
+  return { status: r.status, errors: r.stdout.split("\n").filter((l) => l.startsWith("::error")), warnings: r.stdout.split("\n").filter((l) => l.startsWith("::warning")), summary: readFileSync(summary, "utf8"), output: readFileSync(output, "utf8") };
 };
 
 test("marks the place of a mistake and fails", () => {
@@ -63,4 +63,17 @@ test("many unclosed fences and backticks do not hang", () => {
   const started = Date.now();
   run({ "a.md": "`".repeat(5000) + " a `".repeat(20000) + "\n" + "```\nx\n".repeat(5001) });
   assert.ok(Date.now() - started < 10_000);
+});
+
+test("a borrowed phrase is a warning, not a failure", () => {
+  const files = { "a.md": "Слід приймати участь,\nна протязі\nроку.\n" };
+  const r = run(files);
+  assert.equal(r.status, 0);
+  assert.deepEqual(r.warnings, [
+    "::warning file=a.md,line=1,col=6,endColumn=21,title=Калька::приймати участь → брати участь",
+    "::warning file=a.md,line=2,col=1,endColumn=11,title=Калька::на протязі → протягом, упродовж",
+  ]);
+  assert.match(r.summary, /кальки: 2/);
+  assert.equal(r.output, "mistakes=0\n");
+  assert.deepEqual(run(files, { INPUT_PHRASES: "false" }).warnings, []);
 });

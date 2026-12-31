@@ -30,7 +30,7 @@ The same import works with Vite and webpack 5. Without a bundler, use a CDN:
 
 ```html
 <script type="module">
-  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.2/dist/browser/pravopys.js";
+  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.3/dist/browser/pravopys.js";
 
   const uk = await loadPravopys();
   console.log(uk.check("Ми їдемо у пятницю"));
@@ -149,7 +149,7 @@ jobs:
           words: .github/words.txt
 ```
 
-`files` are the files to check, all `.md` files by default; start a line with `!` to leave some out. `words` is an optional file with words to accept, one per line. With `fail: false` mistakes are marked but the job passes. Code in Markdown is skipped.
+`files` are the files to check, all `.md` files by default; start a line with `!` to leave some out. `words` is an optional file with words to accept, one per line. Borrowed phrases are shown as warnings and never fail the job; `phrases: false` turns them off. With `fail: false` mistakes are marked but the job passes. Code in Markdown is skipped.
 
 ## Credits and license
 

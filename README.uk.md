@@ -28,7 +28,7 @@ npm install pravopys
 
 ```html
 <script type="module">
-  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.2/dist/browser/pravopys.js";
+  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.3/dist/browser/pravopys.js";
 
   const uk = await loadPravopys();
   console.log(uk.check("Ми їдемо у пятницю"));
@@ -146,7 +146,7 @@ jobs:
           words: .github/words.txt
 ```
 
-`files` — які файли перевіряти, типово всі `.md`; рядок зі знаком `!` на початку виключає файли. `words` — необов'язковий файл зі словами, які вважати правильними, по одному в рядку. З `fail: false` помилки позначаються, але перевірка проходить. Код у Markdown пропускається.
+`files` — які файли перевіряти, типово всі `.md`; рядок зі знаком `!` на початку виключає файли. `words` — необов'язковий файл зі словами, які вважати правильними, по одному в рядку. Кальки позначаються попередженнями й перевірку не валять; `phrases: false` їх вимикає. З `fail: false` помилки позначаються, але перевірка проходить. Код у Markdown пропускається.
 
 ## Подяки й ліцензія
 
