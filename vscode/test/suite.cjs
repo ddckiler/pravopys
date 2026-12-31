@@ -22,13 +22,15 @@ async function checks() {
   // The menu also has items by Markdown («Insert bold text») and Copilot («Fix»).
   const actions = async (d) =>
     (await vscode.commands.executeCommand("vscode.executeCodeActionProvider", doc.uri, d.range)).filter((a) => a.kind?.value === "quickfix" && (a.edit || a.command?.command === "pravopys.addWord"));
+  // While the editor is still opening, VS Code cancels such requests or answers with nothing.
+  const menu = (d) => until("corrections", async () => { const list = await actions(d).catch(() => []); return list.length && list; });
 
   await until("marks a word and a phrase, not code or Russian", is("пятницю", "приймати участь"));
 
-  const forWord = (await until("corrections for the word", async () => { const list = await actions(marks()[0]); return list.length && list; })).map((a) => a.title);
+  const forWord = (await menu(marks()[0])).map((a) => a.title);
   assert.equal(forWord[0], "п'ятницю");
   assert.ok(forWord.includes("Додати в мій словник: «пятницю»") && forWord.includes("Додати в словник проєкту: «пятницю»"), forWord.join());
-  const forPhrase = await actions(marks()[1]);
+  const forPhrase = await menu(marks()[1]);
   assert.deepEqual(forPhrase.map((a) => a.title), ["брати участь"]);
 
   await vscode.workspace.applyEdit(forPhrase[0].edit);
@@ -59,9 +61,6 @@ exports.run = async () => {
     report("All VS Code checks passed");
   } catch (error) {
     const marks = vscode.languages.getDiagnostics().map(([uri, list]) => `${uri.path}: ${list.map((d) => `${d.source} ${d.message}`).join("; ")}`);
-    const [uri] = vscode.languages.getDiagnostics().find(([, l]) => l.length) ?? [];
-    const raw = uri && (await vscode.commands.executeCommand("vscode.executeCodeActionProvider", uri, vscode.languages.getDiagnostics(uri)[0].range));
-    marks.push(JSON.stringify(raw?.map((x) => [x.title, x.kind?.value, !!x.edit, x.command?.command])));
     report(`${error.stack}\n${marks.join("\n")}\n${JSON.stringify(vscode.workspace.getConfiguration("pravopys").inspect("words"))}`);
     throw error;
   }
