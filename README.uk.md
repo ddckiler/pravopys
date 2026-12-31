@@ -28,7 +28,7 @@ npm install pravopys
 
 ```html
 <script type="module">
-  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.2/dist/browser/pravopys.js";
+  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.3/dist/browser/pravopys.js";
 
   const uk = await loadPravopys();
   console.log(uk.check("Ми їдемо у пятницю"));
