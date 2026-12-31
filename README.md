@@ -149,7 +149,7 @@ jobs:
           words: .github/words.txt
 ```
 
-`files` are the files to check, all `.md` files by default; start a line with `!` to leave some out. `words` is an optional file with words to accept, one per line. With `fail: false` mistakes are marked but the job passes. Code in Markdown is skipped.
+`files` are the files to check, all `.md` files by default; start a line with `!` to leave some out. `words` is an optional file with words to accept, one per line. Borrowed phrases are shown as warnings and never fail the job; `phrases: false` turns them off. With `fail: false` mistakes are marked but the job passes. Code in Markdown is skipped.
 
 ## Credits and license
 

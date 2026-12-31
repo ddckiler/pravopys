@@ -50,6 +50,7 @@ jobs:
         with:
           # Mistakes shown on purpose in the READMEs.
           words: .github/words.txt
+          phrases: false
   vscode:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
