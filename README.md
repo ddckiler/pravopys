@@ -82,7 +82,9 @@ It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.
 
 ## Credits and license
 
-The dictionary is [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 by Andriy Rysin and contributors, in its Hunspell build. The engine is [Hunspell](https://github.com/hunspell/hunspell), compiled to WebAssembly by [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).
+The dictionary is [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 (VESUM) by Andriy Rysin, Vasyl Starko and the BrUK team, in its Hunspell build. The engine is [Hunspell](https://github.com/hunspell/hunspell), compiled to WebAssembly by [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).
+
+> Rysin, A., Starko, V. Large Electronic Dictionary of Ukrainian (VESUM). 2005–2026. Available at: https://vesum.nlp.net.ua/
 
 The code is [MIT](LICENSE). The files in `dict/` are under [MPL 1.1](dict/MPL-1.1.txt), see [dict/README.md](dict/README.md).
 

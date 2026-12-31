@@ -80,7 +80,9 @@ docs/intro.md:12:8  обєкт → об'єкт
 
 ## Подяки й ліцензія
 
-Словник — [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 Андрія Рисіна та інших авторів, у збірці для Hunspell. Рушій — [Hunspell](https://github.com/hunspell/hunspell), зібраний у WebAssembly проєктом [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).
+Словник — [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 (ВЕСУМ) Андрія Рисіна, Василя Старка й команди БрУК, у збірці для Hunspell. Рушій — [Hunspell](https://github.com/hunspell/hunspell), зібраний у WebAssembly проєктом [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).
+
+> Рисін А., Старко В. Великий електронний словник української мови (ВЕСУМ). 2005–2026. URL: https://vesum.nlp.net.ua/
 
 Код — [MIT](LICENSE). Файли в `dict/` — [MPL 1.1](dict/MPL-1.1.txt), докладніше в [dict/README.md](dict/README.md).
 
