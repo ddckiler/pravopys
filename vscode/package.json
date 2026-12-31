@@ -1,0 +1,61 @@
+{
+  "name": "pravopys",
+  "displayName": "Pravopys: український правопис",
+  "description": "Перевірка українського правопису без інтернету: підкреслює помилки й кальки та пропонує виправлення. Offline Ukrainian spell checker.",
+  "version": "0.1.0",
+  "publisher": "ddckiler",
+  "icon": "icon.png",
+  "private": true,
+  "license": "(MIT AND MPL-1.1)",
+  "author": "Dmytro Dovhyi",
+  "homepage": "https://github.com/ddckiler/pravopys/tree/main/vscode#readme",
+  "repository": { "type": "git", "url": "https://github.com/ddckiler/pravopys.git", "directory": "vscode" },
+  "bugs": "https://github.com/ddckiler/pravopys/issues",
+  "categories": ["Linters", "Other"],
+  "keywords": ["ukrainian", "spellcheck", "spelling", "українська", "правопис"],
+  "engines": { "vscode": "^1.90.0" },
+  "extensionKind": ["ui", "workspace"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true }, "virtualWorkspaces": true },
+  "contributes": {
+    "commands": [{ "command": "pravopys.check", "category": "Pravopys", "title": "Перевірити цей файл" }],
+    "configuration": {
+      "title": "Pravopys",
+      "properties": {
+        "pravopys.languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["markdown", "plaintext", "git-commit", "latex", "restructuredtext"],
+          "markdownDescription": "Типи файлів, які перевіряти під час набору. Решту можна перевірити командою «Перевірити цей файл»."
+        },
+        "pravopys.words": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "Слова, які вважати правильними. `слово*` приймає будь-яке закінчення."
+        },
+        "pravopys.phrases": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Позначати кальки: «приймати участь» → «брати участь»."
+        },
+        "pravopys.strict": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Лише словник ВЕСУМ, без повсякденних слів на зразок «доставка» й «логін»."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "test": "npm run build && node test/run.mjs",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.90.0",
+    "@vscode/test-electron": "^3.0.0 || ^4.0.0",
+    "@vscode/vsce": "^4.0.0"
+  }
+}

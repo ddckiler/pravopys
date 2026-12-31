@@ -58,10 +58,12 @@ If your site has a Content Security Policy, `script-src` needs `'wasm-unsafe-eva
 - Everyday words that the dictionary leaves out on purpose or does not have yet, in every form: «доставка», «папка», «логін», «лайк». Misspellings such as «скидка» are still reported.
 - It skips Latin words, numbers, links, e-mails, hashtags and short abbreviations.
 
+Borrowed phrases («приймати участь» for «брати участь») are found by a separate function, `checkPhrases`.
+
 ## What it does not do
 
 - No grammar or agreement: «великий хата» passes.
-- No context: a real word in the wrong place passes, and so does «будь-ласка», because both halves are words.
+- No context: a real word in the wrong place passes. Only `checkPhrases` finds «будь-ласка».
 - Unknown names and rare terms are reported as mistakes. Add them with `words`.
 - Abbreviations of up to five capital letters are not checked.
 
@@ -88,6 +90,19 @@ Returns `{ word, index, suggestions }` for every mistake, in order. `text.slice(
 
 `suggestions` is how many to look up, 5 by default. Looking them up takes 20–100 ms for each new word. Pass `0` when you only need the words: a long article then takes a fraction of a second.
 
+### `checkPhrases(text)`
+
+Finds well-known borrowings in which every single word is right. It needs no dictionary:
+
+```js
+import { checkPhrases } from "pravopys";
+
+checkPhrases("Ми приймаємо активну участь");
+// [{ word: "приймаємо активну участь", index: 3, suggestions: ["беремо активну участь"] }]
+```
+
+The list is short on purpose: only what style guides agree on, and only where no other meaning fits. «На протязі року» is reported, «стояти на протязі» (in a draught) is not.
+
 ### Other methods
 
 - `isCorrect(word)` returns true for a known word and for anything that is not checked, such as Latin script.
@@ -105,7 +120,11 @@ npx pravopys README.uk.md docs/*.md
 docs/intro.md:12:8  обєкт → об'єкт
 ```
 
-It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.txt` accepts the words from a file, one per line. `--strict`, `--json` and `--no-suggestions` are there too.
+It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.txt` accepts the words from a file, one per line. `--phrases` also finds borrowed phrases. `--strict`, `--json` and `--no-suggestions` are there too.
+
+## VS Code extension
+
+Underlines mistakes as you type and offers corrections: [vscode/](vscode/README.md).
 
 ## GitHub Action
 

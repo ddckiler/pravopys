@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { withoutCode } from "./markdown.mjs";
 
 const SUGGESTIONS = 3;
 /** Looking up suggestions takes 20-100 ms a word, so a file in another language must not stall the job. */
@@ -12,12 +13,6 @@ const MAX_ROWS = 500;
 const data = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 const property = (s) => data(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
 const cell = (s) => s.replace(/[|`<>\r\n]/g, " ");
-const blank = (s) => s.replace(/[^\n]/g, " ");
-
-/** Code in Markdown is not prose. Blanks keep every position where it was. */
-const withoutCode = (text) =>
-  text.replace(/^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\2[`~]*[ \t]*$|$(?![\s\S]))/gm, blank).replace(/(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/g, blank);
-
 async function main() {
   const { INPUT_FILES = "", INPUT_WORDS = "", INPUT_FAIL = "true", GITHUB_STEP_SUMMARY, GITHUB_OUTPUT } = process.env;
   const { loadPravopys } = await import(pathToFileURL(join(resolve(process.argv[2]), "dist/index.js")).href);

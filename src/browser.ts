@@ -1,6 +1,7 @@
 import { createPravopys, type LoadOptions, type Pravopys } from "./core.js";
 
 export type { CheckOptions, Issue, LoadOptions, Pravopys } from "./core.js";
+export { checkPhrases } from "./phrases.js";
 
 // Written out in full: bundlers look for exactly this pattern to copy the files. Paths are from dist/browser/.
 const AFF = new URL("../../dict/uk_UA.aff.gz", import.meta.url);

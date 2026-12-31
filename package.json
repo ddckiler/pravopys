@@ -1,6 +1,6 @@
 {
   "name": "pravopys",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Offline Ukrainian spell checker for Node.js and browsers: text in, misspelled words with positions and suggestions out",
   "keywords": [
     "ukrainian",
@@ -44,7 +44,7 @@
   },
   "scripts": {
     "build": "tsc && node scripts/build-browser.mjs",
-    "test": "npm run build && node --test test/check.test.mjs test/cli.test.mjs test/action.test.mjs",
+    "test": "npm run build && node --test test/check.test.mjs test/cli.test.mjs test/phrases.test.mjs test/action.test.mjs",
     "prepack": "npm run build",
     "test:browser": "npm run build && node test/browser.mjs"
   },

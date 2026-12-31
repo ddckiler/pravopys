@@ -47,3 +47,9 @@ test("--help and --version", () => {
   assert.match(run(["--help"]).stdout, /Usage/);
   assert.match(run(["--version"]).stdout, /^\d+\.\d+\.\d+/);
 });
+
+test("--phrases", () => {
+  assert.equal(run([], "приймати участь").status, 0);
+  const r = run(["--phrases"], "обєкт\nслід приймати участь, пятниця");
+  assert.match(r.stdout, /^-:1:1 {2}обєкт[^\n]*\n-:2:6 {2}приймати участь → брати участь\n-:2:23 {2}пятниця/);
+});
