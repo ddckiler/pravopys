@@ -16,7 +16,7 @@ async function readDict(url: URL): Promise<string> {
 }
 
 /** Downloads the dictionary, about 1.6 MB. Do it once and reuse the result. */
-export async function loadPravopys({ words }: LoadOptions = {}): Promise<Pravopys> {
+export async function loadPravopys(options?: LoadOptions): Promise<Pravopys> {
   const [aff, dic] = await Promise.all([readDict(AFF), readDict(DIC)]);
-  return createPravopys(aff, dic, words);
+  return createPravopys(aff, dic, options);
 }
