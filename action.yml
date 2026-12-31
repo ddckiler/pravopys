@@ -1,0 +1,34 @@
+name: Pravopys
+description: Checks Ukrainian spelling in the files of a repository and marks mistakes in pull requests
+branding: { icon: check-circle, color: blue }
+inputs:
+  files:
+    description: Files to check, as git patterns, one per line
+    default: "**/*.md"
+  words:
+    description: 'File with words to accept, one per line ("слово*" accepts any ending)'
+    default: ""
+  fail:
+    description: Set to false to only mark mistakes and never fail the job
+    default: "true"
+outputs:
+  mistakes:
+    description: How many mistakes were found
+    value: ${{ steps.check.outputs.mistakes }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_WORDS: ${{ inputs.words }}
+        INPUT_FAIL: ${{ inputs.fail }}
+        PRAVOPYS_DIR: ${{ runner.temp }}/pravopys
+        ACTION_DIR: ${{ github.action_path }}
+        NoDefaultCurrentDirectoryInExePath: "1"
+      run: |
+        # Not in the workspace: its .npmrc must not choose where the package comes from.
+        mkdir -p "$PRAVOPYS_DIR"
+        (cd "$PRAVOPYS_DIR" && npm install --prefix . --ignore-scripts --no-audit --no-fund --loglevel=error pravopys@0.2.0)
+        node "$ACTION_DIR/action/main.mjs" "$PRAVOPYS_DIR/node_modules/pravopys"

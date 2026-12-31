@@ -102,6 +102,31 @@ docs/intro.md:12:8  обєкт → об'єкт
 
 Якщо є помилки, код виходу 1, тож команду можна ставити в автоматичну перевірку. `--words file.txt` приймає слова з файлу, по одному в рядку. Є також `--json` і `--no-suggestions`.
 
+## Перевірка на GitHub
+
+Позначає помилки прямо в pull request, а повний список дає в підсумку запуску:
+
+```yaml
+# .github/workflows/pravopys.yml
+name: Pravopys
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  spelling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ddckiler/pravopys@action-v1
+        with:
+          files: |
+            docs/uk/**/*.md
+            README.uk.md
+          words: .github/words.txt
+```
+
+`files` — які файли перевіряти, типово всі `.md`; рядок зі знаком `!` на початку виключає файли. `words` — необов'язковий файл зі словами, які вважати правильними, по одному в рядку. З `fail: false` помилки позначаються, але перевірка проходить. Код у Markdown пропускається.
+
 ## Подяки й ліцензія
 
 Словник — [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 (ВЕСУМ) Андрія Рисіна, Василя Старка й команди БрУК, у збірці для Hunspell. Рушій — [Hunspell](https://github.com/hunspell/hunspell), зібраний у WebAssembly проєктом [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).
