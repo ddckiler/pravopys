@@ -26,6 +26,9 @@ runs:
         INPUT_FAIL: ${{ inputs.fail }}
         PRAVOPYS_DIR: ${{ runner.temp }}/pravopys
         ACTION_DIR: ${{ github.action_path }}
+        NoDefaultCurrentDirectoryInExePath: "1"
       run: |
-        npm install --prefix "$PRAVOPYS_DIR" --ignore-scripts --no-audit --no-fund --loglevel=error pravopys@0.2.0
+        # Not in the workspace: its .npmrc must not choose where the package comes from.
+        mkdir -p "$PRAVOPYS_DIR"
+        (cd "$PRAVOPYS_DIR" && npm install --prefix . --ignore-scripts --no-audit --no-fund --loglevel=error pravopys@0.2.0)
         node "$ACTION_DIR/action/main.mjs" "$PRAVOPYS_DIR/node_modules/pravopys"

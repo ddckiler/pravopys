@@ -52,6 +52,12 @@ test("a file name cannot inject a command", { skip: process.platform === "win32"
   assert.match(r.errors[0], /^::error file=a%2Cline=1%3A%3Ax%0A%3A%3Awarning%3A%3Ay\.md,line=1,/);
 });
 
+test("a git.exe in the checked repository is not run", () => {
+  const r = run({ "git.exe": "not a program", "git.cmd": "exit 1", "a.md": "обєкт" });
+  assert.equal(r.status, 1);
+  assert.equal(r.errors.length, 1);
+});
+
 test("many unclosed fences and backticks do not hang", () => {
   const started = Date.now();
   run({ "a.md": "`".repeat(5000) + " a `".repeat(20000) + "\n" + "```\nx\n".repeat(5001) });

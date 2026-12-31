@@ -24,7 +24,8 @@ async function main() {
 
   const patterns = INPUT_FILES.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   if (!patterns.length) throw new Error('"files" is empty');
-  const listed = execFileSync("git", ["ls-files", "-sz", "--", ...patterns.map((p) => (p.startsWith("!") ? `:(exclude,glob)${p.slice(1)}` : `:(glob)${p}`))], { encoding: "utf8", maxBuffer: 1e9 });
+  // Started from our own folder: Windows looks for git.exe in the current one first, and that holds the code under review.
+  const listed = execFileSync("git", ["-C", process.cwd(), "ls-files", "-sz", "--", ...patterns.map((p) => (p.startsWith("!") ? `:(exclude,glob)${p.slice(1)}` : `:(glob)${p}`))], { cwd: import.meta.dirname, encoding: "utf8", maxBuffer: 1e9 });
   // "100644 <hash> 0\t<path>": regular files only, no links and submodules.
   const files = listed.split("\0").filter((s) => s.startsWith("100")).map((s) => s.slice(s.indexOf("\t") + 1));
   if (!files.length) throw new Error(`no files match ${patterns.join(", ")}`);
