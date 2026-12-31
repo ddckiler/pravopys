@@ -59,6 +59,9 @@ exports.run = async () => {
     report("All VS Code checks passed");
   } catch (error) {
     const marks = vscode.languages.getDiagnostics().map(([uri, list]) => `${uri.path}: ${list.map((d) => `${d.source} ${d.message}`).join("; ")}`);
+    const [uri] = vscode.languages.getDiagnostics().find(([, l]) => l.length) ?? [];
+    const raw = uri && (await vscode.commands.executeCommand("vscode.executeCodeActionProvider", uri, vscode.languages.getDiagnostics(uri)[0].range));
+    marks.push(JSON.stringify(raw?.map((x) => [x.title, x.kind?.value, !!x.edit, x.command?.command])));
     report(`${error.stack}\n${marks.join("\n")}\n${JSON.stringify(vscode.workspace.getConfiguration("pravopys").inspect("words"))}`);
     throw error;
   }
