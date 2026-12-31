@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 const vscode = require("vscode");
 
@@ -11,7 +12,7 @@ async function until(what, get) {
   throw new Error(`timed out: ${what}`);
 }
 
-exports.run = async () => {
+async function checks() {
   const folder = vscode.workspace.workspaceFolders[0].uri.fsPath;
   const doc = await vscode.workspace.openTextDocument(join(folder, "a.md"));
   await vscode.window.showTextDocument(doc);
@@ -48,5 +49,17 @@ exports.run = async () => {
   assert.equal(vscode.languages.getDiagnostics(js.uri).filter((d) => d.source === "Pravopys").length, 0);
   await vscode.commands.executeCommand("pravopys.check");
   assert.equal(vscode.languages.getDiagnostics(js.uri).filter((d) => d.source === "Pravopys").length, 1);
-  console.log("All VS Code checks passed");
+}
+
+// VS Code loses the last lines of its own output on Linux, so the result goes to a file.
+exports.run = async () => {
+  const report = (text) => writeFileSync(join(vscode.workspace.workspaceFolders[0].uri.fsPath, "result.txt"), text);
+  try {
+    await checks();
+    report("All VS Code checks passed");
+  } catch (error) {
+    const marks = vscode.languages.getDiagnostics().map(([uri, list]) => `${uri.path}: ${list.map((d) => `${d.source} ${d.message}`).join("; ")}`);
+    report(`${error.stack}\n${marks.join("\n")}\n${JSON.stringify(vscode.workspace.getConfiguration("pravopys").inspect("words"))}`);
+    throw error;
+  }
 };
