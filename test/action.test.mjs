@@ -10,8 +10,9 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const run = (files, env = {}) => {
   const cwd = mkdtempSync(join(tmpdir(), "pravopys-action-"));
   for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(cwd, name)), { recursive: true }); writeFileSync(join(cwd, name), text); }
-  execFileSync("git", ["init", "-q"], { cwd });
-  execFileSync("git", ["-c", "core.autocrlf=false", "add", "."], { cwd });
+  // Not from cwd: on Windows that would run the planted git.exe of a test below.
+  execFileSync("git", ["-C", cwd, "init", "-q"], { cwd: root });
+  execFileSync("git", ["-C", cwd, "-c", "core.autocrlf=false", "add", "."], { cwd: root });
   const summary = join(cwd, ".git/summary"), output = join(cwd, ".git/output");
   for (const f of [summary, output]) writeFileSync(f, "");
   const r = spawnSync(process.execPath, [join(root, "action/main.mjs"), root], { cwd, encoding: "utf8", env: { ...process.env, INPUT_FILES: "**/*.md", INPUT_WORDS: "", INPUT_FAIL: "true", GITHUB_STEP_SUMMARY: summary, GITHUB_OUTPUT: output, ...env } });
