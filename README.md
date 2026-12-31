@@ -1,0 +1,89 @@
+# pravopys
+
+[![CI](https://github.com/ddckiler/pravopys/actions/workflows/ci.yml/badge.svg)](https://github.com/ddckiler/pravopys/actions/workflows/ci.yml)
+
+Offline Ukrainian spell checker for Node.js. Give it a text, get the misspelled words with their positions and suggestions.
+
+[Українською](README.uk.md)
+
+```js
+import { loadPravopys } from "pravopys";
+
+const uk = await loadPravopys();
+uk.check("Ми їдемо у пятницю");
+// [{ word: "пятницю", index: 11, suggestions: ["п'ятницю", ...] }]
+```
+
+The dictionary is in the package, so nothing is downloaded or sent anywhere.
+
+## Install
+
+```sh
+npm install pravopys
+```
+
+Node.js 20 or newer, ES modules.
+
+## What it handles
+
+- The 2019 orthography: «проєкт» is right, «проект» is not.
+- Every apostrophe people type (`'`, `’`, `ʼ` and others). Suggestions keep the one the author used.
+- Stress marks, soft hyphens and decomposed Unicode.
+- Latin letters hidden in a Ukrainian word, such as «cлово» with a Latin «c».
+- Typical mistakes first: «сімя» gives «сім'я», «обєкт» gives «об'єкт».
+- It skips Latin words, numbers, links, e-mails, hashtags and short abbreviations.
+
+## What it does not do
+
+- No grammar or agreement: «великий хата» passes.
+- No context: a real word in the wrong place passes, and so does «будь-ласка», because both halves are words.
+- Unknown names and rare terms are reported as mistakes. Add them with `words`.
+- Abbreviations of up to five capital letters are not checked.
+
+On eight Ukrainian Wikipedia articles (57,759 words) it reported 2.4% of the words. The most frequent were quotes in Russian, foreign names and scientific terms.
+
+## API
+
+### `loadPravopys({ words })`
+
+Loads the dictionary. Do it once and reuse the result: it takes about 0.3 s and 150 MB of memory on an Apple silicon laptop.
+
+`words` are extra words to accept. Case does not matter, and `*` at the end accepts any ending:
+
+```js
+const uk = await loadPravopys({ words: ["тасколад*", "вайбкодинг"] });
+uk.check("Працюємо з Тасколадом"); // []
+```
+
+### `check(text, { suggestions })`
+
+Returns `{ word, index, suggestions }` for every mistake, in order. `text.slice(index, index + word.length)` is always `word`.
+
+`suggestions` is how many to look up, 5 by default. Looking them up takes 20–100 ms for each new word. Pass `0` when you only need the words: a long article then takes a fraction of a second.
+
+### Other methods
+
+- `isCorrect(word)` returns true for a known word and for anything that is not checked, such as Latin script.
+- `suggest(word, limit)` returns corrections for one word.
+- `addWords(words)` adds words later.
+- `dispose()` frees the memory.
+
+## Command line
+
+```sh
+npx pravopys README.uk.md docs/*.md
+```
+
+```
+docs/intro.md:12:8  обєкт → об'єкт
+```
+
+It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.txt` accepts the words from a file, one per line. `--json` and `--no-suggestions` are there too.
+
+## Credits and license
+
+The dictionary is [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 by Andriy Rysin and contributors, in its Hunspell build. The engine is [Hunspell](https://github.com/hunspell/hunspell), compiled to WebAssembly by [hunspell-wasm](https://github.com/rotemdan/hunspell-wasm).
+
+The code is [MIT](LICENSE). The files in `dict/` are under [MPL 1.1](dict/MPL-1.1.txt), see [dict/README.md](dict/README.md).
+
+pravopys grew out of [Testy](https://github.com/ddckiler/testy), an offline quiz app for teachers. Made by Dmytro Dovhyi at [akula&Co](https://akulaco.com.ua).
