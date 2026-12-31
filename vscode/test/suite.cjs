@@ -18,7 +18,9 @@ exports.run = async () => {
   const marks = () => vscode.languages.getDiagnostics(doc.uri).filter((d) => d.source === "Pravopys");
   const texts = () => marks().map((d) => doc.getText(d.range));
   const is = (...list) => () => JSON.stringify(texts()) === JSON.stringify(list);
-  const actions = (d) => vscode.commands.executeCommand("vscode.executeCodeActionProvider", doc.uri, d.range);
+  // The menu also has items by Markdown («Insert bold text») and Copilot («Fix»).
+  const actions = async (d) =>
+    (await vscode.commands.executeCommand("vscode.executeCodeActionProvider", doc.uri, d.range)).filter((a) => a.kind?.value === "quickfix" && (a.edit || a.command?.command === "pravopys.addWord"));
 
   await until("marks a word and a phrase, not code or Russian", is("пятницю", "приймати участь"));
 
