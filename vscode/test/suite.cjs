@@ -25,7 +25,7 @@ async function checks() {
 
   await until("marks a word and a phrase, not code or Russian", is("пятницю", "приймати участь"));
 
-  const forWord = (await actions(marks()[0])).map((a) => a.title);
+  const forWord = (await until("corrections for the word", async () => { const list = await actions(marks()[0]); return list.length && list; })).map((a) => a.title);
   assert.equal(forWord[0], "п'ятницю");
   assert.ok(forWord.includes("Додати в мій словник: «пятницю»") && forWord.includes("Додати в словник проєкту: «пятницю»"), forWord.join());
   const forPhrase = await actions(marks()[1]);

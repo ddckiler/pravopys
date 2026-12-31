@@ -84,10 +84,9 @@ export function activate(context: vscode.ExtensionContext): void {
   const checkOpen = () => vscode.workspace.textDocuments.forEach((doc) => void checkSafely(doc));
 
   const fixes: vscode.CodeActionProvider = {
-    async provideCodeActions(doc, range, { diagnostics }) {
+    async provideCodeActions(doc, range) {
       const actions: vscode.CodeAction[] = [];
-      // The provider also gets marks of other extensions; ours are looked up to have the very same objects.
-      const ours = (found.get(doc.uri) ?? []).filter((d) => d.range.intersection(range) && diagnostics.some((x) => x.source === SOURCE));
+      const ours = (found.get(doc.uri) ?? []).filter((d) => d.range.intersection(range));
       for (const d of ours) {
         const word = doc.getText(d.range);
         const suggestions = phraseFixes.get(d) ?? (await load()).suggest(word);
