@@ -124,7 +124,7 @@ It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.
 
 ## VS Code extension
 
-Underlines mistakes as you type and offers corrections: [vscode/](vscode/README.md).
+Underlines mistakes as you type and offers corrections. Install it from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=ddckiler.pravopys); the code is in [vscode/](vscode/README.md).
 
 ## GitHub Action
 

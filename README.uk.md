@@ -121,7 +121,7 @@ docs/intro.md:12:8  обєкт → об'єкт
 
 ## Розширення для VS Code
 
-Підкреслює помилки під час набору й пропонує виправлення: [vscode/](vscode/README.md).
+Підкреслює помилки під час набору й пропонує виправлення. Встановити можна з [Marketplace](https://marketplace.visualstudio.com/items?itemName=ddckiler.pravopys), код лежить у [vscode/](vscode/README.md).
 
 ## Перевірка на GitHub
 
