@@ -1,24 +1,60 @@
 {
   "name": "pravopys",
-  "version": "0.1.0",
-  "description": "Offline Ukrainian spell checker for Node.js: text in, misspelled words with positions and suggestions out",
-  "keywords": ["ukrainian", "spellcheck", "spell-checker", "spelling", "hunspell", "offline", "nlp", "правопис", "українська"],
+  "version": "0.2.0",
+  "description": "Offline Ukrainian spell checker for Node.js and browsers: text in, misspelled words with positions and suggestions out",
+  "keywords": [
+    "ukrainian",
+    "spellcheck",
+    "spell-checker",
+    "spelling",
+    "hunspell",
+    "offline",
+    "browser",
+    "nlp",
+    "правопис",
+    "українська"
+  ],
   "homepage": "https://github.com/ddckiler/pravopys#readme",
   "bugs": "https://github.com/ddckiler/pravopys/issues",
-  "repository": { "type": "git", "url": "git+https://github.com/ddckiler/pravopys.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddckiler/pravopys.git"
+  },
   "license": "(MIT AND MPL-1.1)",
   "author": "Dmytro Dovhyi",
   "type": "module",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "types": "./dist/index.d.ts",
-  "bin": { "pravopys": "dist/cli.js" },
-  "files": ["dist", "dict", "README.uk.md"],
-  "engines": { "node": ">=20" },
-  "scripts": {
-    "build": "tsc",
-    "test": "npm run build && node --test test/check.test.mjs test/cli.test.mjs",
-    "prepack": "npm run build"
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "browser": "./dist/browser/pravopys.js",
+      "default": "./dist/index.js"
+    }
   },
-  "dependencies": { "hunspell-wasm": "^0.3.0" },
-  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "pravopys": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "dict",
+    "README.uk.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/build-browser.mjs",
+    "test": "npm run build && node --test test/check.test.mjs test/cli.test.mjs",
+    "prepack": "npm run build",
+    "test:browser": "npm run build && node test/browser.mjs"
+  },
+  "dependencies": {
+    "hunspell-wasm": "^0.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.0"
+  }
 }

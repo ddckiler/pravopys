@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ddckiler/pravopys/actions/workflows/ci.yml/badge.svg)](https://github.com/ddckiler/pravopys/actions/workflows/ci.yml)
 
-Offline Ukrainian spell checker for Node.js. Give it a text, get the misspelled words with their positions and suggestions.
+Offline Ukrainian spell checker for Node.js and browsers. Give it a text, get the misspelled words with their positions and suggestions.
 
 [Українською](README.uk.md)
 
@@ -14,7 +14,7 @@ uk.check("Ми їдемо у пятницю");
 // [{ word: "пятницю", index: 11, suggestions: ["п'ятницю", ...] }]
 ```
 
-The dictionary is in the package, so nothing is downloaded or sent anywhere.
+The dictionary is in the package and the check runs on the spot: the text is never sent anywhere.
 
 ## Install
 
@@ -23,6 +23,30 @@ npm install pravopys
 ```
 
 Node.js 20 or newer, ES modules.
+
+## In the browser
+
+The same import works with Vite and webpack 5. Without a bundler, use a CDN:
+
+```html
+<script type="module">
+  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.2/dist/browser/pravopys.js";
+
+  const uk = await loadPravopys();
+  console.log(uk.check("Ми їдемо у пятницю"));
+</script>
+```
+
+The browser downloads about 2 MB once, the dictionary and the engine, so call `loadPravopys()` when the user needs it and not on page load. For long texts with suggestions use a Web Worker, so that the page does not freeze.
+
+In Next.js, client components need no setup. To use pravopys on the server as well, keep it out of the server bundle:
+
+```js
+// next.config.mjs
+export default { serverExternalPackages: ["pravopys"] };
+```
+
+If your site has a Content Security Policy, `script-src` needs `'wasm-unsafe-eval'`.
 
 ## What it handles
 
@@ -86,6 +110,6 @@ The dictionary is [dict_uk](https://github.com/brown-uk/dict_uk) 6.8.6 (VESUM) b
 
 > Rysin, A., Starko, V. Large Electronic Dictionary of Ukrainian (VESUM). 2005–2026. Available at: https://vesum.nlp.net.ua/
 
-The code is [MIT](LICENSE). The files in `dict/` are under [MPL 1.1](dict/MPL-1.1.txt), see [dict/README.md](dict/README.md).
+The code is [MIT](LICENSE). The browser build includes hunspell-wasm under MPL 1.1. The files in `dict/` are under [MPL 1.1](dict/MPL-1.1.txt), see [dict/README.md](dict/README.md).
 
 pravopys grew out of [Testy](https://github.com/ddckiler/testy), an offline quiz app for teachers. Made by Dmytro Dovhyi at [akula&Co](https://akulaco.com.ua).

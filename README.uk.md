@@ -1,6 +1,6 @@
 # pravopys
 
-Перевірка українського правопису для Node.js без інтернету. Даєте текст, отримуєте слова з помилками, їхнє місце й підказки.
+Перевірка українського правопису для Node.js і браузера без сторонніх сервісів. Даєте текст, отримуєте слова з помилками, їхнє місце й підказки.
 
 [In English](README.md)
 
@@ -12,7 +12,7 @@ uk.check("Ми їдемо у пятницю");
 // [{ word: "пятницю", index: 11, suggestions: ["п'ятницю", ...] }]
 ```
 
-Словник лежить у пакеті, тож нічого не завантажується й нікуди не надсилається.
+Словник лежить у пакеті, а перевірка йде на місці: текст нікуди не надсилається.
 
 ## Встановлення
 
@@ -21,6 +21,30 @@ npm install pravopys
 ```
 
 Потрібен Node.js 20 або новіший, ES-модулі.
+
+## У браузері
+
+Той самий імпорт працює з Vite і webpack 5. Без збірки можна взяти з CDN:
+
+```html
+<script type="module">
+  import { loadPravopys } from "https://cdn.jsdelivr.net/npm/pravopys@0.2/dist/browser/pravopys.js";
+
+  const uk = await loadPravopys();
+  console.log(uk.check("Ми їдемо у пятницю"));
+</script>
+```
+
+Браузер один раз завантажує близько 2 МБ, це словник і рушій. Тому викликайте `loadPravopys()` тоді, коли перевірка потрібна, а не під час відкриття сторінки. Довгі тексти з підказками перевіряйте у Web Worker, щоб сторінка не зависала.
+
+У Next.js на боці браузера нічого налаштовувати не треба. Якщо pravopys потрібен і на сервері, не запаковуйте його в серверну збірку:
+
+```js
+// next.config.mjs
+export default { serverExternalPackages: ["pravopys"] };
+```
+
+Якщо на сайті є Content Security Policy, у `script-src` потрібен `'wasm-unsafe-eval'`.
 
 ## Що вміє
 
@@ -84,6 +108,6 @@ docs/intro.md:12:8  обєкт → об'єкт
 
 > Рисін А., Старко В. Великий електронний словник української мови (ВЕСУМ). 2005–2026. URL: https://vesum.nlp.net.ua/
 
-Код — [MIT](LICENSE). Файли в `dict/` — [MPL 1.1](dict/MPL-1.1.txt), докладніше в [dict/README.md](dict/README.md).
+Код — [MIT](LICENSE). Збірка для браузера містить hunspell-wasm за MPL 1.1. Файли в `dict/` — [MPL 1.1](dict/MPL-1.1.txt), докладніше в [dict/README.md](dict/README.md).
 
 pravopys виріс із [Testy](https://github.com/ddckiler/testy), програми для вчителів, що працює без інтернету. Зробив Дмитро Довгий, [akula&Co](https://akulaco.com.ua).
