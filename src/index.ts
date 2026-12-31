@@ -9,7 +9,7 @@ const readDict = async (name: string) =>
   (await promisify(gunzip)(await readFile(new URL(`../dict/${name}.gz`, import.meta.url)))).toString("utf8");
 
 /** Loads the bundled dictionary. Do it once and reuse the result. */
-export async function loadPravopys({ words }: LoadOptions = {}): Promise<Pravopys> {
+export async function loadPravopys(options?: LoadOptions): Promise<Pravopys> {
   const [aff, dic] = await Promise.all([readDict("uk_UA.aff"), readDict("uk_UA.dic")]);
-  return createPravopys(aff, dic, words);
+  return createPravopys(aff, dic, options);
 }

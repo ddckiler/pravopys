@@ -32,6 +32,11 @@ test("--json, --words and --no-suggestions", () => {
   assert.deepEqual(JSON.parse(r.stdout), [{ file: "-", line: 1, column: 12, word: "обєкт", suggestions: [] }]);
 });
 
+test("--strict", () => {
+  assert.equal(run([], "доставка").status, 0);
+  assert.equal(run(["--strict"], "доставка").status, 1);
+});
+
 test("a missing file is an error, not a clean result", () => {
   const r = run([join(dir, "nope.txt")]);
   assert.equal(r.status, 2);

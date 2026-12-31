@@ -1,6 +1,6 @@
 {
   "name": "pravopys",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Offline Ukrainian spell checker for Node.js and browsers: text in, misspelled words with positions and suggestions out",
   "keywords": [
     "ukrainian",

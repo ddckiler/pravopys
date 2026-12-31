@@ -55,6 +55,7 @@ If your site has a Content Security Policy, `script-src` needs `'wasm-unsafe-eva
 - Stress marks, soft hyphens and decomposed Unicode.
 - Latin letters hidden in a Ukrainian word, such as «cлово» with a Latin «c».
 - Typical mistakes first: «сімя» gives «сім'я», «обєкт» gives «об'єкт».
+- Everyday words that the dictionary leaves out on purpose or does not have yet, in every form: «доставка», «папка», «логін», «лайк». Misspellings such as «скидка» are still reported.
 - It skips Latin words, numbers, links, e-mails, hashtags and short abbreviations.
 
 ## What it does not do
@@ -68,7 +69,7 @@ On eight Ukrainian Wikipedia articles (57,759 words) it reported 2.4% of the wor
 
 ## API
 
-### `loadPravopys({ words })`
+### `loadPravopys({ words, strict })`
 
 Loads the dictionary. Do it once and reuse the result: it takes about 0.3 s and 150 MB of memory on an Apple silicon laptop.
 
@@ -78,6 +79,8 @@ Loads the dictionary. Do it once and reuse the result: it takes about 0.3 s and 
 const uk = await loadPravopys({ words: ["тасколад*", "вайбкодинг"] });
 uk.check("Працюємо з Тасколадом"); // []
 ```
+
+`strict: true` keeps to the VESUM dictionary: «доставка» is then reported, because VESUM recommends «доставляння».
 
 ### `check(text, { suggestions })`
 
@@ -102,7 +105,7 @@ npx pravopys README.uk.md docs/*.md
 docs/intro.md:12:8  обєкт → об'єкт
 ```
 
-It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.txt` accepts the words from a file, one per line. `--json` and `--no-suggestions` are there too.
+It exits with 1 when it finds mistakes, so it works as a CI step. `--words file.txt` accepts the words from a file, one per line. `--strict`, `--json` and `--no-suggestions` are there too.
 
 ## GitHub Action
 

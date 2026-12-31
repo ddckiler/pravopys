@@ -101,3 +101,27 @@ test("empty text and pathological input", () => {
   uk.check("а-".repeat(50_000) + "a@".repeat(20_000) + "б.".repeat(20_000), { suggestions: 0 });
   assert.ok(performance.now() - started < 3000);
 });
+
+test("everyday words the dictionary leaves out are accepted in every form", () => {
+  const text = `Доставкою зайнявся кур'єр, у папці двадцять папок. На прийомі сказали про строки, а зйомку перенесли.
+    Залогінився під новим логіном, лайкнув і задонатив. Картошки й кешью нема. Достовірну інформацію шукають віруючі.
+    Прикінцеві та заключні положення. Баги й коміти, багами, комітів. Рендериться швидко, клікайте. Деплоєм займаються девопси.`;
+  assert.deepEqual(words(text), []);
+  assert.equal(uk.suggest("дотсавка")[0], "доставка");
+});
+
+test("common misspellings are still reported", () => {
+  const wrong = "скидка кофе скріншот предоплата нагрузка ссилка аккаунт слідуючий протиріччя співпадати доставкка логінь картошька проект обєкт сімя пятниця";
+  assert.deepEqual(words(wrong), wrong.split(" "));
+});
+
+test("the everyday words are all missing from VESUM, and strict turns them off", async () => {
+  const { extraWords } = await import("../dist/extra.js");
+  const strict = await loadPravopys({ strict: true });
+  const extra = extraWords().split("\n").map((line) => line.split("/")[0]);
+  assert.deepEqual(extra.filter((w) => strict.isCorrect(w)), []);
+  assert.deepEqual(extra.filter((w) => !uk.isCorrect(w)), []);
+  assert.equal(new Set(extra).size, extra.length);
+  assert.equal(strict.isCorrect("доставка"), false);
+  strict.dispose();
+});

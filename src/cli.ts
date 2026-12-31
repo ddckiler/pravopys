@@ -11,6 +11,7 @@ Checks Ukrainian spelling in text files, offline.
 
 Options:
   --words <file>     accept the words from this file, one per line ("слово*" accepts any ending)
+  --strict           only the VESUM dictionary, without the everyday words pravopys adds
   --no-suggestions   only list the words, faster
   --json             print JSON
   -v, --version
@@ -24,6 +25,7 @@ async function main(): Promise<number> {
     allowPositionals: true,
     options: {
       words: { type: "string", multiple: true },
+      strict: { type: "boolean" },
       "no-suggestions": { type: "boolean" },
       json: { type: "boolean" },
       version: { type: "boolean", short: "v" },
@@ -44,7 +46,7 @@ async function main(): Promise<number> {
   const inputs = await Promise.all(
     (files.length ? files : ["-"]).map(async (file) => ({ file, text: file === "-" ? await readAll(process.stdin) : await readFile(file, "utf8") })),
   );
-  const speller = await loadPravopys({ words: lists.flatMap((list) => list.split(/\r?\n/)) });
+  const speller = await loadPravopys({ words: lists.flatMap((list) => list.split(/\r?\n/)), strict: values.strict });
 
   const found = inputs.flatMap(({ file, text }) => {
     let line = 1;

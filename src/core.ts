@@ -1,4 +1,5 @@
 import { createHunspellFromStrings, type Hunspell } from "hunspell-wasm";
+import { extraWords } from "./extra.js";
 
 export interface Issue {
   /** The word exactly as it is written in the text. */
@@ -12,6 +13,8 @@ export interface Issue {
 export interface LoadOptions {
   /** Words to accept besides the dictionary. Case does not matter. `"тасколад*"` accepts any ending. */
   words?: Iterable<string>;
+  /** Only what the VESUM dictionary has, without the everyday words pravopys adds («доставка», «логін»). */
+  strict?: boolean;
 }
 
 export interface CheckOptions {
@@ -163,8 +166,8 @@ export class Pravopys {
   }
 }
 
-export async function createPravopys(aff: string, dic: string, words?: Iterable<string>): Promise<Pravopys> {
+export async function createPravopys(aff: string, dic: string, { words, strict }: LoadOptions = {}): Promise<Pravopys> {
   // An error page served in place of a file must not turn into an empty dictionary.
   if (!aff.startsWith("SET") || !/^\d/.test(dic)) throw new Error("pravopys: the dictionary files are damaged or were not found");
-  return new Pravopys(await createHunspellFromStrings(aff, dic), words);
+  return new Pravopys(await createHunspellFromStrings(aff, strict ? dic : `${dic.trimEnd()}\n${extraWords()}\n`), words);
 }
